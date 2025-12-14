@@ -1,0 +1,982 @@
+{
+  "name": "vk_n8n_test",
+  "nodes": [
+    {
+      "parameters": {
+        "resource": "file",
+        "fileId": "={{ $json.message.document.file_id }}",
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        -80,
+        48
+      ],
+      "id": "1e041b5c-773a-4180-9a95-249c9908831c",
+      "name": "Get a file",
+      "webhookId": "752cfb2b-3169-4789-9e7e-ae9d263d0873",
+      "credentials": {
+        "telegramApi": {
+          "id": "nccdgWO02lkaWIGI",
+          "name": "Telegram account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "model": "mistral-medium",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatMistralCloud",
+      "typeVersion": 1,
+      "position": [
+        1264,
+        304
+      ],
+      "id": "33bf8e18-8132-40ce-b9b6-0e1e964b44fa",
+      "name": "Summary and keywords",
+      "credentials": {
+        "mistralCloudApi": {
+          "id": "yoASuVVm1019l3eF",
+          "name": "Mistral Cloud account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "model": "mistral-medium",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatMistralCloud",
+      "typeVersion": 1,
+      "position": [
+        1472,
+        512
+      ],
+      "id": "bdabcb0d-65c5-4902-a6fc-a7c704cd9428",
+      "name": "Fix format",
+      "credentials": {
+        "mistralCloudApi": {
+          "id": "yoASuVVm1019l3eF",
+          "name": "Mistral Cloud account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "text",
+        "destinationKey": "extracted_text",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.extractFromFile",
+      "typeVersion": 1.1,
+      "position": [
+        1040,
+        80
+      ],
+      "id": "9ea12b9f-c115-444c-aee1-987ed65743b1",
+      "name": "Extract only text"
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $('recieve message from user').item.json.message.document.mime_type }}",
+                    "rightValue": "=application/pdf",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    },
+                    "id": "c8db29d4-4c3c-42e2-8685-38508f8e7bd6"
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "PDF"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "19e558be-6f0f-4b5a-bfc6-a9b8b6d77325",
+                    "leftValue": "={{ $('recieve message from user').item.json.message.document.mime_type }}",
+                    "rightValue": "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "DOCX"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "39b37cd3-d85f-4c70-9af0-5b2e8994370f",
+                    "leftValue": "={{ $('recieve message from user').item.json.message.document.mime_type }}",
+                    "rightValue": "=text/markdown",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "md"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "39a36220-8284-48d4-9227-b915ecf52386",
+                    "leftValue": "={{ $('recieve message from user').item.json.message.document.mime_type }}",
+                    "rightValue": "text/plain",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "txt"
+            }
+          ]
+        },
+        "options": {
+          "fallbackOutput": "extra"
+        }
+      },
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.3,
+      "position": [
+        144,
+        0
+      ],
+      "id": "955ebadb-972b-499c-ad31-60a934fb8c63",
+      "name": "Validate formats and switch activity"
+    },
+    {
+      "parameters": {
+        "updates": [
+          "message"
+        ],
+        "additionalFields": {
+          "download": true
+        }
+      },
+      "type": "n8n-nodes-base.telegramTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        -528,
+        176
+      ],
+      "id": "c13f853f-1f7a-45e1-931b-d8d51a5fd19b",
+      "name": "recieve message from user",
+      "webhookId": "4aea1c23-da99-4e8c-9738-c41d9d4aea2d",
+      "credentials": {
+        "telegramApi": {
+          "id": "nccdgWO02lkaWIGI",
+          "name": "Telegram account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=Ты — аналитик документов. Твоя задача — извлечь данные из текста и вернуть их строго в формате JSON. Ответ следует дать на русском языке.\n\nТекст документа:\n{{ $json.extracted_text }}\n\nТребования к ответу:\n1. \"summary\": краткая выжимка (3-7 предложений). Должно быть оформлено в формате единого текста.\n2. \"keywords\": массив из 5-10 ключевых слов.\n3. \"lang\": язык исходного текста в стандарте ISO 639-1.\n\nВАЖНО: Верни ТОЛЬКО валидный JSON. Не добавляй markdown-разметку",
+        "hasOutputParser": true,
+        "batching": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.chainLlm",
+      "typeVersion": 1.7,
+      "position": [
+        1296,
+        80
+      ],
+      "id": "02e39250-770f-4e23-a1b3-b83c4e77a673",
+      "name": "Summarizer"
+    },
+    {
+      "parameters": {
+        "jsonSchemaExample": "{\n\t\"summary\": \"summary text. it must me 5-10 sentences.\",\n\t\"keywords\": [\"word1\", \"word2\", \"word3\", \"etc\"],\n  \"lang\": \"ISO 639-1 lang code\"\n}",
+        "autoFix": true
+      },
+      "type": "@n8n/n8n-nodes-langchain.outputParserStructured",
+      "typeVersion": 1.3,
+      "position": [
+        1472,
+        304
+      ],
+      "id": "2b17fdf2-f7bb-4ad5-8b52-518c85b526e9",
+      "name": "Check if the output is json"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "23036187-f0ab-4c43-ba69-6344f3295a24",
+              "leftValue": "={{ $json.message.text }}",
+              "rightValue": "/start",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        144,
+        432
+      ],
+      "id": "9ff10f05-7f79-4fc4-89b7-4f6bed05caee",
+      "name": "check /start command"
+    },
+    {
+      "parameters": {
+        "chatId": "={{ $json.message.from.id }}",
+        "text": "Привет! Я - бот, позволяющий получить суммаризацию для твоих файлов. Поддерживаю следующие форматы:\n- Markdown (md)\n- txt\n- pdf\n- docx\n\nДля того, чтобы получить саммари, отправь мне файл 😊",
+        "additionalFields": {
+          "appendAttribution": false
+        }
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        368,
+        480
+      ],
+      "id": "b0543269-9009-4f83-ae6e-8a1cd7706fd5",
+      "name": "welcome message",
+      "webhookId": "72c8ebeb-71c2-4592-879c-fbf1429f719c",
+      "credentials": {
+        "telegramApi": {
+          "id": "nccdgWO02lkaWIGI",
+          "name": "Telegram account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "chatId": "={{ $json.message.from.id }}",
+        "text": "Отправь мне файл для суммаризации. Поддерживаются следующие форматы: txt, pdf, markdown (md), docx",
+        "additionalFields": {
+          "appendAttribution": false
+        }
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        368,
+        288
+      ],
+      "id": "8e7952fa-c645-4183-a497-d0aedcfa8a4c",
+      "name": "file_not_found message",
+      "webhookId": "72c8ebeb-71c2-4592-879c-fbf1429f719c",
+      "credentials": {
+        "telegramApi": {
+          "id": "nccdgWO02lkaWIGI",
+          "name": "Telegram account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "1VRRK0Wo1SapyzBtFpyYWKT1oidsVsdgLi-7DGA1SrhI",
+          "mode": "list",
+          "cachedResultName": "n8n_summary",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1VRRK0Wo1SapyzBtFpyYWKT1oidsVsdgLi-7DGA1SrhI/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "summary",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1VRRK0Wo1SapyzBtFpyYWKT1oidsVsdgLi-7DGA1SrhI/edit#gid=0"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "user_id": "={{ $('check for attached file').item.json.message.from.id }}",
+            "bot_chat_id": "={{ $('check for attached file').item.json.message.chat.id }}",
+            "timestamp": "={{ $('check for attached file').item.json.message.date }}",
+            "uploader": "={{\n  '@' + $('check for attached file').item.json.message.from.username || \n  $('check for attached file').item.json.message.from.first_name || \n  $('check for attached file').item.json.message.chat.id \n}}",
+            "file_name": "={{ $('check for attached file').item.json.message.document.file_name }}",
+            "summary": "={{ $('Summarizer').item.json.output.summary }}",
+            "keywords": "={{ $('Summarizer').item.json.output.keywords }}",
+            "lang": "={{ $('Summarizer').item.json.output.lang }}",
+            "mime_type": "={{ $('recieve message from user').item.json.message.document.mime_type }}",
+            "file_size (bytes)": "={{ $('check for attached file').item.json.message.document.file_size }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "user_id",
+              "displayName": "user_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "bot_chat_id",
+              "displayName": "bot_chat_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "timestamp",
+              "displayName": "timestamp",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "uploader",
+              "displayName": "uploader",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "file_name",
+              "displayName": "file_name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "summary",
+              "displayName": "summary",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "keywords",
+              "displayName": "keywords",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "lang",
+              "displayName": "lang",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "mime_type",
+              "displayName": "mime_type",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "file_size (bytes)",
+              "displayName": "file_size (bytes)",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        1984,
+        80
+      ],
+      "id": "e65d9d26-2542-45f7-9bf3-2a9de55c22dd",
+      "name": "Append row in sheet",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "MuII0FG8RdwNQXzj",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "chatId": "={{ $('check for attached file').item.json.message.chat.id }}",
+        "text": "Принял файл к работе!",
+        "additionalFields": {
+          "appendAttribution": false
+        }
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        368,
+        -304
+      ],
+      "id": "7734e196-ea9f-4a24-9a86-c2191d2e1518",
+      "name": "file accepted message",
+      "webhookId": "9cb31503-1e8f-47d8-beb8-5063a4ee1060",
+      "credentials": {
+        "telegramApi": {
+          "id": "nccdgWO02lkaWIGI",
+          "name": "Telegram account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "chatId": "={{ $('check for attached file').item.json.message.chat.id }}",
+        "text": "=<b>Краткая выжимка:</b>\n{{ $json.output.summary }}\n\n<b>Ключевые слова:</b>\n<i>{{ $json.output.keywords.join(\", \") }}</i>",
+        "additionalFields": {
+          "appendAttribution": false,
+          "parse_mode": "HTML"
+        }
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        1760,
+        80
+      ],
+      "id": "f747e8c7-6b36-4245-8e91-7cc3696c2976",
+      "name": "Send a text message",
+      "webhookId": "d360ed04-cd84-4339-aef5-4dbec1b12827",
+      "credentials": {
+        "telegramApi": {
+          "id": "nccdgWO02lkaWIGI",
+          "name": "Telegram account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "driveId": {
+          "__rl": true,
+          "mode": "list",
+          "value": "My Drive"
+        },
+        "folderId": {
+          "__rl": true,
+          "value": "1w6oOxdqEE0-vC1PU1g8NnylSSV0zyyi_",
+          "mode": "list",
+          "cachedResultName": "n8n_convert",
+          "cachedResultUrl": "https://drive.google.com/drive/folders/1w6oOxdqEE0-vC1PU1g8NnylSSV0zyyi_"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleDrive",
+      "typeVersion": 3,
+      "position": [
+        368,
+        -96
+      ],
+      "id": "758ec46b-1778-48aa-8e36-cb14c2fb5073",
+      "name": "Upload file",
+      "credentials": {
+        "googleDriveOAuth2Api": {
+          "id": "c8BRXaVEu9xKx4K9",
+          "name": "Google Drive account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "content": "Parse text from docx and pdf via google drive",
+        "height": 192,
+        "width": 1056,
+        "color": 4
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        336,
+        -144
+      ],
+      "id": "05d857a4-1c81-4541-bb02-d0f6774922a7",
+      "name": "Sticky Note"
+    },
+    {
+      "parameters": {
+        "operation": "deleteFile",
+        "fileId": {
+          "__rl": true,
+          "value": "={{ $json.id }}",
+          "mode": "id"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleDrive",
+      "typeVersion": 3,
+      "position": [
+        1056,
+        -112
+      ],
+      "id": "a9ab0379-96a7-40b9-be22-64b6f1396808",
+      "name": "Delete parsed file",
+      "executeOnce": false,
+      "credentials": {
+        "googleDriveOAuth2Api": {
+          "id": "c8BRXaVEu9xKx4K9",
+          "name": "Google Drive account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "deleteFile",
+        "fileId": {
+          "__rl": true,
+          "value": "={{ $('Upload file').item.json.id }}",
+          "mode": "id"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleDrive",
+      "typeVersion": 3,
+      "position": [
+        1264,
+        -112
+      ],
+      "id": "bb9fc052-1e96-4bb9-aefa-f968c5c37934",
+      "name": "Delete user file",
+      "credentials": {
+        "googleDriveOAuth2Api": {
+          "id": "c8BRXaVEu9xKx4K9",
+          "name": "Google Drive account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "=https://www.googleapis.com/drive/v2/files/{{ $json.id }}/copy?convert=true&supportsAllDrives=true",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "googleDriveOAuth2Api",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.3,
+      "position": [
+        592,
+        -96
+      ],
+      "id": "c258464f-c79a-4168-aedd-ddae826d8b1a",
+      "name": "Parse to google doc",
+      "credentials": {
+        "googleDriveOAuth2Api": {
+          "id": "c8BRXaVEu9xKx4K9",
+          "name": "Google Drive account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "download",
+        "fileId": {
+          "__rl": true,
+          "value": "={{ $json.id }}",
+          "mode": "id"
+        },
+        "options": {
+          "googleFileConversion": {
+            "conversion": {
+              "docsToFormat": "text/plain",
+              "slidesToFormat": "application/pdf"
+            }
+          }
+        }
+      },
+      "type": "n8n-nodes-base.googleDrive",
+      "typeVersion": 3,
+      "position": [
+        816,
+        -96
+      ],
+      "id": "f783fd51-ac34-4f16-892e-75ca3738b91c",
+      "name": "Download txt file",
+      "credentials": {
+        "googleDriveOAuth2Api": {
+          "id": "c8BRXaVEu9xKx4K9",
+          "name": "Google Drive account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "22ba0a0d-93bf-425b-8427-fae1b64cdce4",
+              "leftValue": "={{ $json.message.document.file_id }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "notEmpty",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        -304,
+        176
+      ],
+      "id": "00c5bf66-c587-429c-a810-e4556f7db346",
+      "name": "check for attached file"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Get a file": {
+      "main": [
+        [
+          {
+            "node": "Validate formats and switch activity",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Summary and keywords": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Summarizer",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Fix format": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Check if the output is json",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Extract only text": {
+      "main": [
+        [
+          {
+            "node": "Summarizer",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Validate formats and switch activity": {
+      "main": [
+        [
+          {
+            "node": "file accepted message",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Upload file",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "file accepted message",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Upload file",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Extract only text",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "file accepted message",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Extract only text",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "file accepted message",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "file_not_found message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "recieve message from user": {
+      "main": [
+        [
+          {
+            "node": "check for attached file",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        []
+      ]
+    },
+    "Check if the output is json": {
+      "ai_outputParser": [
+        [
+          {
+            "node": "Summarizer",
+            "type": "ai_outputParser",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "check /start command": {
+      "main": [
+        [
+          {
+            "node": "welcome message",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "file_not_found message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Summarizer": {
+      "main": [
+        [
+          {
+            "node": "Send a text message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "file accepted message": {
+      "main": [
+        []
+      ]
+    },
+    "Send a text message": {
+      "main": [
+        [
+          {
+            "node": "Append row in sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Upload file": {
+      "main": [
+        [
+          {
+            "node": "Parse to google doc",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Append row in sheet": {
+      "main": [
+        []
+      ]
+    },
+    "Delete parsed file": {
+      "main": [
+        [
+          {
+            "node": "Delete user file",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Parse to google doc": {
+      "main": [
+        [
+          {
+            "node": "Download txt file",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Download txt file": {
+      "main": [
+        [
+          {
+            "node": "Extract only text",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Delete parsed file",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "check for attached file": {
+      "main": [
+        [
+          {
+            "node": "Get a file",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "check /start command",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "callerPolicy": "workflowsFromSameOwner",
+    "availableInMCP": false
+  },
+  "versionId": "0df679e2-d353-41e4-abc0-7ade913f6f48",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "61c30fe7ec2fe1b5d9889685e03280770a3939fd8f01594770059498302c2bdd"
+  },
+  "id": "ujaiV76Wm4QXXiof",
+  "tags": []
+}
